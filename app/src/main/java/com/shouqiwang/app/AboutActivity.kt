@@ -102,7 +102,11 @@ class AboutActivity : AppCompatActivity() {
             apkUrl,
             onProgress = { percent ->
                 progressBar.progress = percent
-                progressText.text = "正在下载 $percent%"
+                progressText.text = if (percent >= 100) "下载完成，正在准备安装…" else "正在下载 $percent%"
+            },
+            onComplete = {
+                // 下载完成，关闭进度条对话框，让用户看到系统安装器弹窗
+                dialog.dismiss()
             },
             onError = { msg ->
                 dialog.dismiss()

@@ -38,10 +38,15 @@ object ApkInstaller {
     /**
      * 国内 GitHub 加速镜像前缀（按优先级排序）。
      * 下载时依次尝试，失败回退到 GitHub 原直链，保证国内用户也能稳定下载。
+     *
+     * ⚠️ 顺序很重要：ghfast.top 实测最稳定、能一次完整传完 5.4MB；
+     * gh-proxy.com 近几天会「断流」（声明 Content-Length 5403645，
+     * 实际只传 ~4.7MB 就挂起），导致进度条卡在 100% 一直转。
+     * 所以把稳定的 ghfast.top 放第一位。
      */
     private val MIRRORS = listOf(
-        "https://gh-proxy.com/",
-        "https://ghfast.top/"
+        "https://ghfast.top/",
+        "https://gh-proxy.com/"
     )
 
     /**
@@ -49,12 +54,14 @@ object ApkInstaller {
      *
      * @param downloadUrl APK 直链
      * @param onProgress 进度回调（0~100），主线程
+     * @param onComplete 下载完成、准备调起安装器前的回调，主线程。用于关闭进度条对话框。
      * @param onError 失败回调，主线程，参数为错误提示
      */
     fun downloadAndInstall(
         context: Context,
         downloadUrl: String,
         onProgress: ((Int) -> Unit)? = null,
+        onComplete: (() -> Unit)? = null,
         onError: ((String) -> Unit)? = null
     ) {
         Thread {
@@ -63,6 +70,8 @@ object ApkInstaller {
                     mainHandler.post { onProgress?.invoke(percent) }
                 }
                 mainHandler.post {
+                    // 下载完成，先通知调用方关闭进度条，再调起安装器
+                    onComplete?.invoke()
                     install(context, apkFile, onError)
                 }
             } catch (e: Exception) {
@@ -101,7 +110,9 @@ object ApkInstaller {
         val conn = URL(url).openConnection() as HttpURLConnection
         return try {
             conn.connectTimeout = 20000
-            conn.readTimeout = 120000
+            // 读超时从 120s 缩短到 30s：镜像断流时快速失败，回退下一个镜像，
+            // 而不是让用户盯着 100% 的进度条干等 2 分钟。
+            conn.readTimeout = 30000
             conn.requestMethod = "GET"
             conn.setRequestProperty("User-Agent", "Mozilla/5.0")
             // GitHub 直链会 302 重定向，需要跟随
@@ -129,6 +140,17 @@ object ApkInstaller {
                             }
                         }
                         len = input.read(buffer)
+                    }
+                    // ── 完整性校验：下载字节数必须等于声明的 Content-Length ──
+                    //
+                    // 这是「进度条到 100% 一直转」的真正修复点：
+                    // 镜像（如 gh-proxy.com）会声明完整 Content-Length，
+                    // 但实际只传一部分就中断，导致 progress 显示 100%（兜底分支）
+                    // 或卡在高位，而文件其实不完整。
+                    // 这里强校验：total > 0 且 downloaded != total 时，
+                    // 立即抛异常触发回退下一个镜像，绝不用残缺 APK 去安装。
+                    if (total > 0 && downloaded != total) {
+                        throw IllegalStateException("下载不完整：期望 $total 字节，实际 $downloaded 字节")
                     }
                     // 兜底：total 未知时至少给出一个确定进度，避免进度条卡在 0
                     if (total <= 0 || lastPercent < 100) {
