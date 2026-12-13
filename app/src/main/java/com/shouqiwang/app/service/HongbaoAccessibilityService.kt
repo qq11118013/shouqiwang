@@ -575,29 +575,20 @@ class HongbaoAccessibilityService : AccessibilityService() {
     private suspend fun activeScanTick() {
         while (activeScanRunning) {
             try {
-                // ── 守卫：正在抢就不重复触发 ──
-                if (grabbingInProgress) {
-                    kotlinx.coroutines.delay(ACTIVE_SCAN_INTERVAL_MS)
-                    continue
-                }
-                if (!AppSettings.isAutoGrab(this)) {
-                    kotlinx.coroutines.delay(ACTIVE_SCAN_INTERVAL_MS)
-                    continue
-                }
-                if (!isMainSpaceWeChatForeground()) {
-                    kotlinx.coroutines.delay(ACTIVE_SCAN_INTERVAL_MS)
-                    continue
-                }
-
-                // ── 截图节流：两次截图间隔不足最小间隔时跳过 ──
-                val now = SystemClock.elapsedRealtime()
-                val sinceLast = now - lastActiveScanScreenshotTime
-                if (sinceLast in 1 until MIN_SCREENSHOT_INTERVAL_MS) {
-                    kotlinx.coroutines.delay(ACTIVE_SCAN_INTERVAL_MS)
-                    continue
-                }
-
-                scanAndGrabOnce()
+                // ── 修复「屏幕乱滑」：空闲态不再主动截图 ──
+                //
+                // 之前这里在空闲时每 2500ms 截图扫一次未领红包，
+                // 无障碍截图（takeScreenshot）在小米 HyperOS 上会引发屏幕闪烁，
+                // 用户看到「屏幕自己乱动 / 乱滑」，体验很差。
+                //
+                // 「主动扫描」的触发点已改为**事件驱动**：
+                // onAccessibilityEvent 收到 TYPE_WINDOW_STATE_CHANGED
+                // （用户点进群、翻页、切页面）时，会立即调 scanAndGrabOnce 补扫一次，
+                // 已经覆盖了「进群立刻抢」的需求，不必再靠空闲轮询截图。
+                //
+                // 所以这里只剩一个职责：批量抢进行中（huntingForMore）时，
+                // 若上一轮已收工、但群里可能还有红包，本循环不再重复截图，
+                // 交给 autoGrabLoop 自身的调度；空闲态就纯 sleep，等事件驱动。
                 kotlinx.coroutines.delay(ACTIVE_SCAN_INTERVAL_MS)
             } catch (e: Exception) {
                 Log.e(TAG, "主动扫描心跳异常", e)
@@ -718,11 +709,39 @@ class HongbaoAccessibilityService : AccessibilityService() {
                 weChatLaunchTime = SystemClock.elapsedRealtime()
                 Log.i(TAG, "进入微信启动宽限期(${WECHAT_START_GRACE_MS}ms)，本次不再重试通知")
             }
-            // 微信渲染需要时间，稍后再进入状态机（状态机在后台线程跑）
-            // 显式捕获本任务的代次：若这 2200/800ms 等待期里被新通知抢占，
+            // ── 缩短「抢红包慢」：通知点击后不再死等 2200ms ──
+            //
+            // 之前固定 postDelayed 2200ms 才进入状态机，是「慢」的一大来源。
+            // 现在改成轮询：每 200ms 检查一次微信是否就绪（前台 + 可见），
+            // 一旦就绪立即进入 autoGrabLoop，把「点通知 → 开抢」的等待压到最短。
+            // 兜底上限仍取 2200ms，避免极端情况下轮询无限等待。
+            // 显式捕获本任务的代次：若这等待期里被新通知抢占，
             // 这里仍应沿用「本任务」的代次，让 autoGrabLoop 代次校验判它为过期。
             val gen = generation
-            handler.postDelayed({ scope.launch { autoGrabLoop(0, gen) } }, if (ok) 2200 else 800)
+            val baseDelay = if (ok) 2200L else 800L
+            if (ok) {
+                // 通知点击成功：轮询等微信就绪，最短可提前到 ~200ms
+                scope.launch {
+                    val start = SystemClock.elapsedRealtime()
+                    var entered = false
+                    while (!entered && (SystemClock.elapsedRealtime() - start) < baseDelay) {
+                        if (isMainSpaceWeChatForeground()) {
+                            Log.i(TAG, "微信已就绪（等待 ${SystemClock.elapsedRealtime() - start}ms），立即进入状态机")
+                            entered = true
+                            autoGrabLoop(0, gen)
+                            break
+                        }
+                        kotlinx.coroutines.delay(200)
+                    }
+                    if (!entered) {
+                        // 兜底：到上限仍未见就绪，仍进入状态机（由内部宽限期兜底）
+                        autoGrabLoop(0, gen)
+                    }
+                }
+            } else {
+                // 通知点击失败：走原 800ms 兜底
+                handler.postDelayed({ scope.launch { autoGrabLoop(0, gen) } }, baseDelay)
+            }
         }
     }
 
