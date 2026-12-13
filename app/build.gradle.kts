@@ -12,8 +12,8 @@ android {
         applicationId = "com.shouqiwang.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -26,6 +26,11 @@ android {
             storePassword = "shouqiwang123"
             keyAlias = "shouqiwang"
             keyPassword = "shouqiwang123"
+            // 显式启用 v1(JAR) + v2 签名，兼容旧系统及各种 ROM 安装器
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+            enableV4Signing = false
         }
     }
 
