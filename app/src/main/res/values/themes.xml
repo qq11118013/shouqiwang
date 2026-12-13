@@ -6,7 +6,9 @@
         <item name="colorPrimaryVariant">@color/red</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/gold</item>
-        <item name="android:statusBarColor">@color/red</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <!-- 状态栏：用与页面一致的浅色背景 + 深色图标，避免红底上白字与 App 红色
+             品牌视觉融合、看不清时间/电量/信号。 -->
+        <item name="android:statusBarColor">@color/red_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

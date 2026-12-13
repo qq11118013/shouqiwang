@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.View
 import android.widget.EditText
 import android.widget.ProgressBar
@@ -136,17 +137,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * 弹出版本更新对话框，用户确认后进入带进度条的下载安装流程。
+     * 弹出版本更新对话框（强制升级）。
+     *
+     * ── 强制升级语义 ──
+     * 去掉「稍后」按钮、点外部不可关闭、按返回键也不关闭，
+     * 用户只能点「立即更新」进入下载安装流程，确保升级不被跳过。
      */
     private fun showUpdateDialog(versionName: String, apkUrl: String) {
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle("发现新版本 $versionName")
-            .setMessage("检测到新版本，是否立即下载更新？")
+            .setMessage("检测到新版本，需要更新后才能继续使用。")
             .setPositiveButton("立即更新") { _, _ ->
                 downloadWithProgress(apkUrl)
             }
-            .setNegativeButton("稍后", null)
-            .show()
+            .setCancelable(false)
+            .create()
+        // 点外部不可关闭
+        dialog.setCanceledOnTouchOutside(false)
+        // 拦截返回键，禁止通过返回键跳过升级
+        dialog.setOnKeyListener { _, keyCode, _ ->
+            keyCode == KeyEvent.KEYCODE_BACK
+        }
+        dialog.show()
     }
 
     /**
