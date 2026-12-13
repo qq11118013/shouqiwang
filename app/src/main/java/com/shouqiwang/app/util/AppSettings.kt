@@ -51,9 +51,12 @@ object AppSettings {
         prefs(context).edit().putBoolean(KEY_KEEP_ALIVE, enabled).apply()
     }
 
+    /** 抢红包延迟时间默认值（毫秒） */
+    const val DEFAULT_DELAY_MS = 1500L
+
     /** 抢红包延迟时间（毫秒，固定值） */
     fun getDelay(context: Context): Long =
-        prefs(context).getLong(KEY_DELAY, 0L)
+        prefs(context).getLong(KEY_DELAY, DEFAULT_DELAY_MS)
 
     fun setDelay(context: Context, delay: Long) {
         prefs(context).edit().putLong(KEY_DELAY, delay.coerceAtLeast(0)).apply()

@@ -10,4 +10,9 @@
     <!-- 开关关闭态的灰色 -->
     <color name="switch_off_gray">#CCCCCC</color>
     <color name="switch_off_track">#E0E0E0</color>
+    <!-- 授权引导用色 -->
+    <color name="success_green">#2E7D32</color>
+    <color name="success_green_bg">#E8F5E9</color>
+    <color name="warn_yellow">#B26A00</color>
+    <color name="warn_bg">#FFF4E0</color>
 </resources>

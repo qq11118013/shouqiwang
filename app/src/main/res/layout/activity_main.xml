@@ -1,24 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="@color/red_bg"
     android:fitsSystemWindows="true">
 
+    <!-- 固定顶部标题区（滚动时不随内容移动） -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
-        android:paddingBottom="20dp">
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp">
 
-        <!-- 顶部标题（下方留白避开状态栏） -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
             android:text="手气王"
             android:textSize="28sp"
             android:textStyle="bold"
@@ -31,12 +32,86 @@
             android:text="自动抢微信红包"
             android:textSize="14sp"
             android:textColor="@color/text_secondary" />
+    </LinearLayout>
+
+    <!-- 下方可滚动内容 -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="20dp">
+
+        <!-- 授权引导横幅：权限未开启时醒目提示 -->
+        <LinearLayout
+            android:id="@+id/bannerGuide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvGuideTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⚠ 尚未完成授权，无法抢红包"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/red" />
+
+            <TextView
+                android:id="@+id/tvGuideBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="请按下图第一步，依次开启「无障碍」「通知监听」，并在「应用详情」中打开「自启动」，否则收不到红包通知、也无法自动点击。"
+                android:textSize="13sp"
+                android:textColor="@color/text_secondary"
+                android:lineSpacingExtra="3dp" />
+
+            <!-- 小米 / 华为拦截提示 -->
+            <LinearLayout
+                android:id="@+id/bannerRomHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:background="@drawable/bg_card_hint"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="小米 / 华为用户必看"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/warn_yellow" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="若开关打不开、或提示“已拒绝获取敏感权限”，请先关闭系统的“纯净模式 / 安全防护”，再回来开启。"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary"
+                    android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <!-- 权限状态卡片 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:orientation="vertical"
             android:background="@drawable/bg_card"
             android:padding="16dp">
@@ -66,9 +141,9 @@
                     android:textColor="@color/text_primary" />
             </LinearLayout>
 
-            <!-- 通知监听（开关，点击跳转设置） -->
+            <!-- 无障碍（开关，点击跳转设置） -->
             <LinearLayout
-                android:id="@+id/rowNotif"
+                android:id="@+id/rowAccess"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -79,7 +154,32 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="通知监听（检测红包）"
+                    android:text="① 无障碍（自动点击抢红包）"
+                    android:textSize="15sp"
+                    android:textColor="@color/text_primary" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/swAccess"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:thumbTint="@color/switch_thumb_tint"
+                    app:trackTint="@color/switch_track_tint" />
+            </LinearLayout>
+
+            <!-- 通知监听（开关，点击跳转设置） -->
+            <LinearLayout
+                android:id="@+id/rowNotif"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="② 通知监听（检测红包到来）"
                     android:textSize="15sp"
                     android:textColor="@color/text_primary" />
 
@@ -91,9 +191,9 @@
                     app:trackTint="@color/switch_track_tint" />
             </LinearLayout>
 
-            <!-- 无障碍（开关，点击跳转设置） -->
+            <!-- 自启动（开关，点击跳转应用详情，需用户手动开） -->
             <LinearLayout
-                android:id="@+id/rowAccess"
+                android:id="@+id/rowAutoStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -104,12 +204,12 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="无障碍（自动抢红包）"
+                    android:text="③ 自启动权限（开机自动运行，小米/华为必开）"
                     android:textSize="15sp"
                     android:textColor="@color/text_primary" />
 
                 <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/swAccess"
+                    android:id="@+id/swAutoStart"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:thumbTint="@color/switch_thumb_tint"
@@ -209,7 +309,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="后台保活服务"
+                    android:text="后台保活服务（配合自启动使用）"
                     android:textSize="15sp"
                     android:textColor="@color/text_primary" />
 
@@ -277,5 +377,80 @@
                 android:textColor="@color/text_secondary" />
         </LinearLayout>
 
+        <!-- 关于卡片：打赏作者 / 关于系统 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="更多"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary" />
+
+            <!-- 打赏作者入口 -->
+            <LinearLayout
+                android:id="@+id/rowDonate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="打赏作者"
+                    android:textSize="15sp"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textSize="20sp"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+
+            <!-- 关于系统入口 -->
+            <LinearLayout
+                android:id="@+id/rowAbout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="关于系统"
+                    android:textSize="15sp"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textSize="20sp"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+        </LinearLayout>
+
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</LinearLayout>

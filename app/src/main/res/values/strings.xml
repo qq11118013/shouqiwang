@@ -3,4 +3,7 @@
     <string name="notification_service_label">微信消息监听服务</string>
     <string name="accessibility_service_label">手气王自动抢红包</string>
     <string name="accessibility_service_desc">用于自动检测并抢微信红包，需要开启无障碍服务权限。本应用仅在本机运行，请放心使用。</string>
+    <string name="author_name">Eric</string>
+    <string name="about_author">作者：Eric</string>
+    <string name="contact_wechat">微信号：Eric_7308</string>
 </resources>

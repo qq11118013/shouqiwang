@@ -46,6 +46,18 @@
             android:launchMode="singleTask"
             android:screenOrientation="portrait" />
 
+        <!-- 关于系统页面 -->
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- 打赏作者页面 -->
+        <activity
+            android:name=".DonateActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- 通知监听服务：读取微信消息状态栏 -->
         <service
             android:name=".service.WeChatNotificationService"

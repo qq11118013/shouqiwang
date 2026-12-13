@@ -1,11 +1,13 @@
 package com.shouqiwang.app
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -20,8 +22,14 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var rowNotif: View
     private lateinit var rowAccess: View
+    private lateinit var rowAutoStart: View
+    private lateinit var bannerGuide: View
+    private lateinit var bannerRomHint: View
+    private lateinit var tvGuideTitle: TextView
+    private lateinit var tvGuideBody: TextView
     private lateinit var swNotif: SwitchCompat
     private lateinit var swAccess: SwitchCompat
+    private lateinit var swAutoStart: SwitchCompat
     private lateinit var swAutoGrab: SwitchCompat
     private lateinit var swSound: SwitchCompat
     private lateinit var swKeepAlive: SwitchCompat
@@ -34,8 +42,14 @@ class MainActivity : AppCompatActivity() {
 
         rowNotif = findViewById(R.id.rowNotif)
         rowAccess = findViewById(R.id.rowAccess)
+        rowAutoStart = findViewById(R.id.rowAutoStart)
+        bannerGuide = findViewById(R.id.bannerGuide)
+        bannerRomHint = findViewById(R.id.bannerRomHint)
+        tvGuideTitle = findViewById(R.id.tvGuideTitle)
+        tvGuideBody = findViewById(R.id.tvGuideBody)
         swNotif = findViewById(R.id.swNotif)
         swAccess = findViewById(R.id.swAccess)
+        swAutoStart = findViewById(R.id.swAutoStart)
         swAutoGrab = findViewById(R.id.swAutoGrab)
         swSound = findViewById(R.id.swSound)
         swKeepAlive = findViewById(R.id.swKeepAlive)
@@ -74,16 +88,36 @@ class MainActivity : AppCompatActivity() {
             AppSettings.setSkipSelfRedPacket(this, checked)
         }
 
-        // 延迟值输入框：失焦时保存
-        etDelay.setOnFocusChangeListener { _, hasFocus ->
-            if (!hasFocus) saveDelay()
-        }
+        // 延迟值输入框：实时保存（文本变化即持久化，避免失焦丢失）
+        etDelay.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                saveDelay()
+            }
+        })
 
         // 权限行/开关点击：跳转对应设置（系统权限无法在 App 内直接切换）
         rowNotif.setOnClickListener { openNotificationListenerSettings() }
         rowAccess.setOnClickListener { openAccessibilitySettings() }
         swNotif.setOnClickListener { openNotificationListenerSettings() }
         swAccess.setOnClickListener { openAccessibilitySettings() }
+        rowAutoStart.setOnClickListener { openAppDetailsSettings() }
+        // 自启动开关仅作视觉引导：不可自身点击，点击事件统一由外层 row 处理跳转，避免无意义的 toggle
+        swAutoStart.isClickable = false
+        swAutoStart.isFocusable = false
+
+        // 打赏 / 关于入口
+        findViewById<View>(R.id.rowDonate).setOnClickListener {
+            startActivity(Intent(this, DonateActivity::class.java))
+        }
+        findViewById<View>(R.id.rowAbout).setOnClickListener {
+            startActivity(Intent(this, AboutActivity::class.java))
+        }
+
+        // 小米/华为才显示拦截提示，其它品牌隐藏
+        bannerRomHint.visibility =
+            if (ServiceStatus.isXiaomi() || ServiceStatus.isHuawei()) View.VISIBLE else View.GONE
 
         // 启动时静默检查更新
         checkUpdate()
@@ -133,6 +167,22 @@ class MainActivity : AppCompatActivity() {
 
         swNotif.isChecked = notifOn
         swAccess.isChecked = accessOn
+
+        // 联动授权引导横幅：两个核心权限都开了才隐藏
+        val allGranted = notifOn && accessOn
+        if (allGranted) {
+            bannerGuide.visibility = View.GONE
+        } else {
+            bannerGuide.visibility = View.VISIBLE
+            tvGuideTitle.text = buildString {
+                append("⚠ 还有 ")
+                val missing = mutableListOf<String>()
+                if (!accessOn) missing.add("「无障碍」")
+                if (!notifOn) missing.add("「通知监听」")
+                append(missing.joinToString("、"))
+                append(" 未开启，无法抢红包")
+            }
+        }
     }
 
     private fun openNotificationListenerSettings() {
@@ -151,6 +201,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** 跳转应用详情页，用于引导用户开启「自启动」 */
+    private fun openAppDetailsSettings() {
+        try {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            intent.data = Uri.parse("package:$packageName")
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this, "请在系统设置 > 应用管理 > 手气王 中开启自启动", Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun startKeepAlive() {
         val intent = Intent(this, KeepAliveService::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -165,7 +226,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun saveDelay() {
-        val delay = etDelay.text.toString().toLongOrNull() ?: 0L
+        val delay = etDelay.text.toString().toLongOrNull() ?: AppSettings.DEFAULT_DELAY_MS
         AppSettings.setDelay(this, delay.coerceAtLeast(0))
     }
 }

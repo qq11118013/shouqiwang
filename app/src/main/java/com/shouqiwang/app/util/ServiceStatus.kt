@@ -3,6 +3,7 @@ package com.shouqiwang.app.util
 import android.provider.Settings
 import android.text.TextUtils
 import android.content.Context
+import android.os.Build
 
 /**
  * 权限/状态检测工具。
@@ -11,6 +12,20 @@ object ServiceStatus {
 
     /** 应用包的微信包名 */
     const val WECHAT_PACKAGE = "com.tencent.mm"
+
+    /** 是否为小米（MIUI/HyperOS）系列 */
+    fun isXiaomi(): Boolean =
+        Build.MANUFACTURER.contains("xiaomi", true) ||
+        Build.MANUFACTURER.contains("redmi", true) ||
+        Build.BRAND.contains("xiaomi", true) ||
+        Build.BRAND.contains("redmi", true)
+
+    /** 是否为华为/荣耀系列 */
+    fun isHuawei(): Boolean =
+        Build.MANUFACTURER.contains("huawei", true) ||
+        Build.MANUFACTURER.contains("honor", true) ||
+        Build.BRAND.contains("huawei", true) ||
+        Build.BRAND.contains("honor", true)
 
     /**
      * 判断当前应用是否已被授予「通知使用权」。
