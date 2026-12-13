@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+
+        <!-- 调试触发器：仅 debug 包启用，便于 adb 端到端测试
+             adb shell am broadcast -a com.shouqiwang.app.DEBUG_GRAB -->
+        <receiver
+            android:name=".service.DebugTriggerReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.shouqiwang.app.DEBUG_GRAB" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 调试探针：实测「把 u0 主微信带到前台」的各种手段
+             adb shell am broadcast -n com.shouqiwang.app/.service.DebugProbeReceiver -e step info -->
+        <receiver
+            android:name=".service.DebugProbeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.shouqiwang.app.DEBUG_PROBE" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

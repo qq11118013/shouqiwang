@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">手气王</string>
+    <string name="notification_service_label">微信消息监听服务</string>
+    <string name="accessibility_service_label">手气王自动抢红包</string>
+    <string name="accessibility_service_desc">用于自动检测并抢微信红包，需要开启无障碍服务权限。本应用仅在本机运行，请放心使用。</string>
+</resources>

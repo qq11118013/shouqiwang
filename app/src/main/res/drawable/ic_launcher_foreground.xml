@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 红包背景 -->
+    <path
+        android:fillColor="#E64340"
+        android:pathData="M22,30 L86,30 A6,6 0 0,1 92,36 L92,82 A6,6 0 0,1 86,88 L22,88 A6,6 0 0,1 16,82 L16,36 A6,6 0 0,1 22,30 Z" />
+    <!-- 红包顶部金色装饰带 -->
+    <path
+        android:fillColor="#D4A017"
+        android:pathData="M16,36 L92,36 L92,46 L16,46 Z" />
+    <!-- 红包封口圆点 -->
+    <path
+        android:fillColor="#FFF5A0"
+        android:pathData="M54,44 m-10,0 a10,10 0 1,1 20,0 a10,10 0 1,1 -20,0" />
+    <!-- 金色"福"字简化造型（用方块代替） -->
+    <path
+        android:fillColor="#E64340"
+        android:pathData="M48,38 L60,38 L60,50 L48,50 Z" />
+    <!-- 白色字样区域 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,58 L76,58 L76,72 L32,72 Z" />
+</vector>

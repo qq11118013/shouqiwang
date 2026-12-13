@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 主主题：鲜亮的红色主题，呼应"抢红包" -->
+    <style name="Theme.ShouQiWang" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/red</item>
+        <item name="colorPrimaryVariant">@color/red</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/gold</item>
+        <item name="android:statusBarColor">@color/red</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

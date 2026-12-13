@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="red">#E64340</color>
+    <color name="gold">#D4A017</color>
+    <color name="red_bg">#FFF5F5</color>
+    <color name="white">#FFFFFF</color>
+    <color name="text_primary">#222222</color>
+    <color name="text_secondary">#888888</color>
+    <color name="divider">#ECECEC</color>
+    <!-- 开关关闭态的灰色 -->
+    <color name="switch_off_gray">#CCCCCC</color>
+    <color name="switch_off_track">#E0E0E0</color>
+</resources>

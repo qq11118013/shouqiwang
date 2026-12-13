@@ -1,0 +1,22 @@
+# 签名文件与密钥 —— 绝不提交到仓库
+release.keystore
+*.jks
+*.keystore
+
+# Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 临时图片/诊断文件
+*.png
+!app/src/main/res/**/*.png
