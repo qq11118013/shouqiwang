@@ -73,7 +73,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="请按下图第一步，依次开启「无障碍」「通知监听」，并在「应用详情」中打开「自启动」，否则收不到红包通知、也无法自动点击。"
+                android:text="请按下图第一步，依次开启「无障碍」「通知监听」，否则收不到红包通知、也无法自动点击。"
                 android:textSize="13sp"
                 android:textColor="@color/text_secondary"
                 android:lineSpacingExtra="3dp" />
@@ -190,31 +190,6 @@
                     app:thumbTint="@color/switch_thumb_tint"
                     app:trackTint="@color/switch_track_tint" />
             </LinearLayout>
-
-            <!-- 自启动（开关，点击跳转应用详情，需用户手动开） -->
-            <LinearLayout
-                android:id="@+id/rowAutoStart"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="③ 自启动权限（开机自动运行，小米/华为必开）"
-                    android:textSize="15sp"
-                    android:textColor="@color/text_primary" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/swAutoStart"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:thumbTint="@color/switch_thumb_tint"
-                    app:trackTint="@color/switch_track_tint" />
-            </LinearLayout>
         </LinearLayout>
 
         <!-- 抢红包设置卡片 -->
@@ -309,7 +284,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="后台保活服务（配合自启动使用）"
+                    android:text="后台保活服务（提高稳定性，可选）"
                     android:textSize="15sp"
                     android:textColor="@color/text_primary" />
 

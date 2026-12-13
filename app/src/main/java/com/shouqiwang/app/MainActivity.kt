@@ -1,7 +1,6 @@
 package com.shouqiwang.app
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -23,14 +22,12 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var rowNotif: View
     private lateinit var rowAccess: View
-    private lateinit var rowAutoStart: View
     private lateinit var bannerGuide: View
     private lateinit var bannerRomHint: View
     private lateinit var tvGuideTitle: TextView
     private lateinit var tvGuideBody: TextView
     private lateinit var swNotif: SwitchCompat
     private lateinit var swAccess: SwitchCompat
-    private lateinit var swAutoStart: SwitchCompat
     private lateinit var swAutoGrab: SwitchCompat
     private lateinit var swSound: SwitchCompat
     private lateinit var swKeepAlive: SwitchCompat
@@ -43,14 +40,12 @@ class MainActivity : AppCompatActivity() {
 
         rowNotif = findViewById(R.id.rowNotif)
         rowAccess = findViewById(R.id.rowAccess)
-        rowAutoStart = findViewById(R.id.rowAutoStart)
         bannerGuide = findViewById(R.id.bannerGuide)
         bannerRomHint = findViewById(R.id.bannerRomHint)
         tvGuideTitle = findViewById(R.id.tvGuideTitle)
         tvGuideBody = findViewById(R.id.tvGuideBody)
         swNotif = findViewById(R.id.swNotif)
         swAccess = findViewById(R.id.swAccess)
-        swAutoStart = findViewById(R.id.swAutoStart)
         swAutoGrab = findViewById(R.id.swAutoGrab)
         swSound = findViewById(R.id.swSound)
         swKeepAlive = findViewById(R.id.swKeepAlive)
@@ -103,10 +98,6 @@ class MainActivity : AppCompatActivity() {
         rowAccess.setOnClickListener { openAccessibilitySettings() }
         swNotif.setOnClickListener { openNotificationListenerSettings() }
         swAccess.setOnClickListener { openAccessibilitySettings() }
-        rowAutoStart.setOnClickListener { openAppDetailsSettings() }
-        // 自启动开关仅作视觉引导：不可自身点击，点击事件统一由外层 row 处理跳转，避免无意义的 toggle
-        swAutoStart.isClickable = false
-        swAutoStart.isFocusable = false
 
         // 打赏 / 关于入口
         findViewById<View>(R.id.rowDonate).setOnClickListener {
@@ -241,17 +232,6 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         } catch (e: Exception) {
             Toast.makeText(this, "请在系统设置 > 无障碍 中开启", Toast.LENGTH_LONG).show()
-        }
-    }
-
-    /** 跳转应用详情页，用于引导用户开启「自启动」 */
-    private fun openAppDetailsSettings() {
-        try {
-            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-            intent.data = Uri.parse("package:$packageName")
-            startActivity(intent)
-        } catch (e: Exception) {
-            Toast.makeText(this, "请在系统设置 > 应用管理 > 手气王 中开启自启动", Toast.LENGTH_LONG).show()
         }
     }
 

@@ -113,6 +113,17 @@
                     android:textSize="15sp"
                     android:textColor="@color/text_primary" />
             </LinearLayout>
+
+            <!-- 检查更新按钮 -->
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnCheckUpdate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="检查更新"
+                android:textSize="15sp"
+                android:textColor="@color/white"
+                android:backgroundTint="@color/red" />
         </LinearLayout>
 
         <!-- 协议与说明卡片 -->
