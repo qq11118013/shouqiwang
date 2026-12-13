@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.EditText
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -144,22 +145,64 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * 弹出版本更新对话框，用户确认后下载安装。
+     * 弹出版本更新对话框，用户确认后进入带进度条的下载安装流程。
      */
     private fun showUpdateDialog(versionName: String, apkUrl: String) {
         AlertDialog.Builder(this)
             .setTitle("发现新版本 $versionName")
             .setMessage("检测到新版本，是否立即下载更新？")
             .setPositiveButton("立即更新") { _, _ ->
-                ApkInstaller.downloadAndInstall(
-                    this,
-                    apkUrl,
-                    onError = { msg -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show() }
-                )
+                downloadWithProgress(apkUrl)
             }
             .setNegativeButton("稍后", null)
             .show()
     }
+
+    /**
+     * 下载 APK，展示带进度条、不可取消的对话框；下载完成后自动调起安装器。
+     */
+    private fun downloadWithProgress(apkUrl: String) {
+        // 进度条
+        val progressBar = ProgressBar(this).apply {
+            isIndeterminate = false
+            max = 100
+            progress = 0
+        }
+        val progressText = TextView(this).apply {
+            text = "正在下载 0%"
+            textSize = 14f
+            setPadding(0, dp(12), 0, 0)
+        }
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(dp(24), dp(8), dp(24), dp(8))
+            addView(progressBar)
+            addView(progressText)
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("下载更新")
+            .setView(container)
+            .setCancelable(false)
+            .create()
+        dialog.show()
+
+        ApkInstaller.downloadAndInstall(
+            this,
+            apkUrl,
+            onProgress = { percent ->
+                progressBar.progress = percent
+                progressText.text = "正在下载 $percent%"
+            },
+            onError = { msg ->
+                dialog.dismiss()
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+            }
+        )
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     private fun refreshStatus() {
         val notifOn = ServiceStatus.isNotificationListenerEnabled(this)

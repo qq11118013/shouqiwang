@@ -36,6 +36,15 @@ object ApkInstaller {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     /**
+     * 国内 GitHub 加速镜像前缀（按优先级排序）。
+     * 下载时依次尝试，失败回退到 GitHub 原直链，保证国内用户也能稳定下载。
+     */
+    private val MIRRORS = listOf(
+        "https://gh-proxy.com/",
+        "https://ghfast.top/"
+    )
+
+    /**
      * 下载并安装 APK（需在后台线程调用下载，安装跳转回主线程）。
      *
      * @param downloadUrl APK 直链
@@ -50,7 +59,7 @@ object ApkInstaller {
     ) {
         Thread {
             try {
-                val apkFile = download(context, downloadUrl) { percent ->
+                val apkFile = downloadWithFallback(context, downloadUrl) { percent ->
                     mainHandler.post { onProgress?.invoke(percent) }
                 }
                 mainHandler.post {
@@ -58,17 +67,45 @@ object ApkInstaller {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "下载失败: ${e.message}")
-                mainHandler.post { onError?.invoke("下载失败：${e.message ?: "网络错误"}") }
+                mainHandler.post {
+                    onError?.invoke("下载失败：${e.message ?: "网络错误"}，请检查网络后重试")
+                }
             }
         }.start()
+    }
+
+    /**
+     * 带镜像回退的下载：先走国内镜像，全部失败后回退 GitHub 原链。
+     */
+    private fun downloadWithFallback(
+        context: Context,
+        url: String,
+        onProgress: (Int) -> Unit
+    ): File {
+        // 候选地址：镜像 + 原链
+        val candidates = MIRRORS.map { it + url } + url
+        var lastError: Exception? = null
+        for (candidate in candidates) {
+            try {
+                Log.i(TAG, "尝试下载: $candidate")
+                return download(context, candidate, onProgress)
+            } catch (e: Exception) {
+                Log.w(TAG, "下载地址失败: $candidate -> ${e.message}")
+                lastError = e
+            }
+        }
+        throw lastError ?: IllegalStateException("所有下载地址均失败")
     }
 
     private fun download(context: Context, url: String, onProgress: (Int) -> Unit): File {
         val conn = URL(url).openConnection() as HttpURLConnection
         return try {
-            conn.connectTimeout = 15000
-            conn.readTimeout = 60000
+            conn.connectTimeout = 20000
+            conn.readTimeout = 120000
             conn.requestMethod = "GET"
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0")
+            // GitHub 直链会 302 重定向，需要跟随
+            conn.instanceFollowRedirects = true
             val code = conn.responseCode
             if (code != HttpURLConnection.HTTP_OK) {
                 throw IllegalStateException("HTTP $code")
@@ -92,6 +129,10 @@ object ApkInstaller {
                             }
                         }
                         len = input.read(buffer)
+                    }
+                    // 兜底：total 未知时至少给出一个确定进度，避免进度条卡在 0
+                    if (total <= 0 || lastPercent < 100) {
+                        onProgress(100)
                     }
                 }
             }
